@@ -34,9 +34,15 @@ def _num(s: pd.Series) -> pd.Series:
 
 @st.cache_data(show_spinner="Lendo planilhas de capacidade…")
 def carregar() -> pd.DataFrame:
-    arquivos = sorted(DATA_DIR.glob("Etanol_Capacidade_*.csv"))
+    # Procura na pasta data/ e também na raiz do repositório.
+    arquivos = sorted(DATA_DIR.glob("Etanol_Capacidade_*.csv")) or sorted(
+        Path(__file__).parent.glob("Etanol_Capacidade_*.csv")
+    )
     if not arquivos:
-        st.error(f"Nenhum arquivo Etanol_Capacidade_*.csv encontrado em {DATA_DIR}.")
+        st.error(
+            "Nenhum arquivo Etanol_Capacidade_*.csv encontrado na pasta data/ "
+            f"nem na raiz do repositório ({Path(__file__).parent})."
+        )
         st.stop()
     partes = [pd.read_csv(a, dtype=str, encoding="utf-8-sig") for a in arquivos]
     df = pd.concat(partes, ignore_index=True)
